@@ -42,6 +42,12 @@ each annotation onto the indexed passage that covers it.
 
 ## Licence
 
-The questions, reference answers and annotations in this directory were written for this
-benchmark and are covered by the repository's MIT licence. The underlying papers remain the
-property of their publishers and are not distributed here.
+This directory is licensed under
+[Creative Commons Attribution-NonCommercial 4.0 International](https://creativecommons.org/licenses/by-nc/4.0/)
+(CC BY-NC 4.0), whose full text is in `LICENSE` here. **This differs from the MIT licence that
+covers the rest of the repository.**
+
+The source papers were obtained for non-commercial academic research, and the non-commercial
+clause keeps the derived questions, reference answers and annotations on the same footing. Titles,
+DOIs, page numbers and section paths are factual records and are not claimed as our work. The
+papers themselves remain the property of their publishers and are not distributed here.

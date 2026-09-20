@@ -3,7 +3,8 @@
 ![Python](https://img.shields.io/badge/python-3.11%20%7C%203.12-blue)
 ![uv](https://img.shields.io/badge/env-uv-4B32C3)
 ![Platforms](https://img.shields.io/badge/platform-macOS%20%7C%20Linux%20%7C%20Windows-lightgrey)
-![License](https://img.shields.io/badge/license-MIT-green)
+![License](https://img.shields.io/badge/code-MIT-green)
+![Data License](https://img.shields.io/badge/data-CC%20BY--NC%204.0-blue)
 
 ChemSearch is an interactive system for search and question answering over local chemistry paper libraries.
 
@@ -124,7 +125,7 @@ Corpus preparation, indexing, and retrieval run locally. When an API-hosted QA m
 
 ## License
 
-The ChemSearch source code is released under the [MIT License](LICENSE). Third-party packages and model checkpoints retain their own licenses; see [Third-Party Notices](THIRD_PARTY_NOTICES.md).
+The ChemSearch source code is released under the [MIT License](LICENSE). The ChemSearchQA data in [`benchmark/`](benchmark/) is released separately under [CC BY-NC 4.0](benchmark/LICENSE). Third-party packages and model checkpoints retain their own licenses; see [Third-Party Notices](THIRD_PARTY_NOTICES.md).
 
 ## Troubleshooting
 
