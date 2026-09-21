@@ -2,11 +2,12 @@
 data_dir = "data"
 
 [deep_chat]
-history_turn_limit = 8
-global_evidence_k = 2
-local_evidence_k = 5
-retrieval_candidate_k = 16
-max_evidence_text_chars = 1800
+# These are the default evidence budget reported in the paper.
+history_turn_limit = 3
+global_evidence_k = 1
+local_evidence_k = 3
+retrieval_candidate_k = 10
+max_evidence_text_chars = 1200
 
 [pdf_parser]
 backend = "mineru_layout"
