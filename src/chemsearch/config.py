@@ -76,8 +76,8 @@ DEFAULT_CONFIG: dict[str, Any] = {
     },
     "openai": {
         "enabled": True,
-        "base_url": "https://api.openai.com/v1",
-        "model": "gpt-4o-mini",
+        "base_url": "http://127.0.0.1:8000/v1",
+        "model": "Qwen/Qwen3-14B-FP8",
         "request_timeout": 60.0,
         "input_price_per_1m": None,
         "output_price_per_1m": None,

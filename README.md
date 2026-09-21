@@ -15,7 +15,7 @@ Put PDFs in a folder, build a local index, search the collection, and ask cited 
 ## Requirements
 
 - `uv`
-- An OpenAI-compatible API key
+- An OpenAI-compatible chat endpoint. ChemSearch defaults to an open-weight model served locally; a hosted provider also works. See [Answering model](#answering-model).
 - CUDA or Apple MPS is optional. CPU works, but indexing is slower.
 
 The installer uses a system Node.js 20+ if one exists. Otherwise it downloads a local Node.js into `.local/node/`.
@@ -32,10 +32,35 @@ cd ChemSearch
 Edit `.env`:
 
 ```env
-OPENAI_API_KEY=sk-...
+OPENAI_BASE_URL=http://127.0.0.1:8000/v1
+OPENAI_MODEL=Qwen/Qwen3-14B-FP8
+OPENAI_API_KEY=local
+CHEMSEARCH_DEVICE=auto
+```
+
+## Answering model
+
+ChemSearch reaches the answering model through an OpenAI-compatible `/chat/completions`
+endpoint, configured under `[openai]` in `config.toml` or through the environment.
+
+**Local open-weight model (default).** Serve the model with
+[vLLM](https://github.com/vllm-project/vllm) and leave the defaults in place. Qwen3-14B in FP8
+fits on a single 32 GB consumer GPU:
+
+```bash
+vllm serve Qwen/Qwen3-14B-FP8 --port 8000 --max-model-len 40960 \
+  --default-chat-template-kwargs '{"enable_thinking": false}'
+```
+
+Thinking mode is disabled because the answering pipeline requires strict JSON at every stage.
+`OPENAI_API_KEY` is still read, and any non-empty value works with a local server.
+
+**Hosted provider.** Point the endpoint at the provider and supply a real key:
+
+```env
 OPENAI_BASE_URL=https://api.openai.com/v1
 OPENAI_MODEL=gpt-4o-mini
-CHEMSEARCH_DEVICE=auto
+OPENAI_API_KEY=sk-...
 ```
 
 Run a small chemistry demo:
@@ -99,17 +124,18 @@ The installer creates `.venv/`, installs ChemSearch with an automatically select
 
 On managed servers where environments must live outside the repository, set `CHEMSEARCH_VENV_PATH` before running the installer. Ordinary local installations should leave it unset so the environment remains in `.venv/`.
 
-The only required setting is:
+The required settings are the endpoint and a key, which may be any non-empty value when the
+endpoint is a local server:
 
 ```env
-OPENAI_API_KEY=sk-...
+OPENAI_BASE_URL=http://127.0.0.1:8000/v1
+OPENAI_API_KEY=local
 ```
 
 Useful defaults:
 
 ```env
-OPENAI_BASE_URL=https://api.openai.com/v1
-OPENAI_MODEL=gpt-4o-mini
+OPENAI_MODEL=Qwen/Qwen3-14B-FP8
 CHEMSEARCH_DATA_DIR=./data
 CHEMSEARCH_DEVICE=auto
 CHEMSEARCH_APP_NAME=ChemSearch

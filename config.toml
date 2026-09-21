@@ -60,8 +60,10 @@ batch_size = 8
 
 [openai]
 enabled = true
-base_url = "https://api.openai.com/v1"
-model = "gpt-4o-mini"
+# Defaults to an open-weight model served locally. Any OpenAI-compatible
+# endpoint works here, including a hosted provider. See README.md.
+base_url = "http://127.0.0.1:8000/v1"
+model = "Qwen/Qwen3-14B-FP8"
 request_timeout = 60.0
 
 [grobid]
