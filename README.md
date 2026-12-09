@@ -24,7 +24,7 @@ The installer uses a system Node.js 20+ if one exists. Otherwise it downloads a 
 
 ```bash
 curl -LsSf https://astral.sh/uv/install.sh | sh
-git clone https://github.com/xukefaker/ChemSearch.git
+git clone https://github.com/kevinkexu/ChemSearch.git
 cd ChemSearch
 ./scripts/install.sh
 ```
@@ -82,7 +82,7 @@ Install `uv`, clone the repo, then run the installer:
 
 ```powershell
 winget install --id=astral-sh.uv -e
-git clone https://github.com/xukefaker/ChemSearch.git
+git clone https://github.com/kevinkexu/ChemSearch.git
 cd ChemSearch
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\install.ps1
 ```
