@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ChemSearch: search and question answering over your own chemistry papers</title>
+<meta name="description" content="An open-source web app that searches your local chemistry paper library and answers questions with citations you can click back to the page, using an open-weight model on your own machine.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="ChemSearch">
+<meta property="og:description" content="Search and question answering over your own chemistry papers, with citations that open the exact passage.">
+<meta property="og:url" content="https://kevinkexu.github.io/ChemSearch/">
+<meta property="og:image" content="https://kevinkexu.github.io/ChemSearch/assets/search.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0f172a;--mut:#5b6474;--rule:#dfe3ea;--tint:#f6f8fb;--blue:#2563eb;--blue-t:#eff6ff;--blue-d:#1d4ed8;
+  --serif:"Source Serif 4","Iowan Old Style",Georgia,serif;--sans:Inter,-apple-system,"Segoe UI",sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color-scheme:light}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:#fff;color:var(--ink);font:17.5px/1.65 var(--serif);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+a{color:inherit;text-decoration:underline;text-decoration-color:#b6bdcb;text-underline-offset:3px;text-decoration-thickness:1px}
+a:hover{text-decoration-color:var(--ink)}
+
+header{text-align:center;padding:44px 20px 30px}
+.logo{display:block;width:60px;height:60px;margin:0 auto 14px}
+h1{font-size:44px;font-weight:600;line-height:1.15;letter-spacing:-.012em}
+.sub{font-size:20px;line-height:1.45;margin:12px auto 0;max-width:640px;text-wrap:balance}
+.authors{font:500 15.5px/1.6 var(--sans);margin:18px 0 0}
+.authors span{display:inline-block;margin:0 9px}
+.authors a{text-decoration-color:#0f172a4d;text-underline-offset:4px}.authors a:hover{text-decoration-color:currentColor}
+.where{font:13.5px/1.6 var(--sans);color:var(--mut)}
+.links{margin-top:18px;font:14.5px/2 var(--sans);display:flex;flex-wrap:wrap;justify-content:center;column-gap:26px}
+.links span{color:var(--mut)}
+
+.film{max-width:960px;margin:0 auto 64px;padding:0 24px}
+.film img{display:block;width:100%;height:auto;border:1px solid var(--rule);border-radius:10px;box-shadow:0 18px 48px -26px rgba(15,23,42,.35)}
+.film figcaption{text-align:center;margin-left:auto;margin-right:auto}
+
+.page{display:grid;grid-template-columns:180px minmax(0,660px) 220px;column-gap:40px;justify-content:center;padding:0 24px}
+nav{grid-column:1;grid-row:1 / span 24;font:13.5px/1.45 var(--sans)}
+nav ol{position:sticky;top:36px;list-style:none}
+nav li{margin-bottom:12px}
+nav a{text-decoration:none;color:var(--mut);position:relative;display:inline-block}
+nav a.on,nav a:hover{color:var(--ink)}
+nav a.on::before{content:"•";position:absolute;left:-13px;color:var(--blue)}
+.col{grid-column:2;min-width:0}
+.aside{grid-column:3;font-size:14px;line-height:1.55;color:var(--mut);padding-top:8px;align-self:start}
+p{margin-bottom:18px;text-wrap:pretty}
+h2{font-size:24px;font-weight:600;line-height:1.3;margin:64px 0 18px}
+h2.first{margin-top:0}
+b{font-weight:600}
+.wide{grid-column:2 / span 2;margin:6px 0 30px}
+.wide img,.wide svg{display:block;width:100%;height:auto}
+figure{margin:34px 0 10px}
+figcaption,caption{max-width:660px;font-size:14.5px;line-height:1.5;color:var(--mut);text-align:left;margin-top:10px}
+
+/* the grounded answer */
+.demo{grid-column:2 / span 2;scroll-margin-top:24px}
+.demo .intro{max-width:660px}
+.step{font:12px/1.4 var(--sans);letter-spacing:.02em;color:var(--mut);margin:34px 0 10px;display:flex;gap:10px;align-items:baseline}
+.step b{font-weight:600;color:var(--ink);font-size:13px}
+.q{font:500 15px/1.5 var(--sans);border-bottom:1px solid var(--rule);padding:2px 0 10px;max-width:660px}.q i{font:500 12px/1 var(--sans);font-style:normal;color:var(--mut);margin-right:10px;letter-spacing:.02em}
+.seg{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
+.seg button{font:500 13.5px/1 var(--sans);color:var(--ink);background:#fff;border:1px solid var(--rule);border-radius:6px;padding:9px 14px;cursor:pointer;transition:background-color .15s,border-color .15s,color .15s}
+.seg button:hover{border-color:#aeb7c7}
+.seg button[aria-pressed=true]{background:var(--blue-t);border-color:var(--blue);color:var(--blue-d)}
+.seg button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.rank{list-style:none;max-width:660px;margin-top:16px;border-top:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink)}
+.rank li{display:grid;grid-template-columns:34px 1fr;column-gap:10px;padding:10px 0;border-top:1px solid var(--rule);font-size:16.5px;line-height:1.45}
+.rank li:first-child{border-top:0}
+.rank li.open{background:var(--blue-t)}.rank .tag{grid-column:2;font:500 12px/1.4 var(--sans);color:var(--blue-d);margin-top:4px}.rank .n{font:600 12px/1 var(--sans);background:var(--ink);color:#fff;border-radius:999px;width:26px;height:22px;display:inline-grid;place-items:center;margin-top:3px}
+.hint{font:13px/1.5 var(--sans);color:var(--mut);margin-top:10px;max-width:660px}
+.shot{margin-top:16px}
+.shot img{display:block;width:100%;height:auto;border:1px solid var(--rule);border-radius:10px;box-shadow:0 14px 40px -26px rgba(15,23,42,.35)}
+.shot figcaption{min-height:3em}
+.say{max-width:660px}
+
+/* table */
+table{width:100%;border-collapse:collapse;font-size:16px;line-height:1.4;font-variant-numeric:tabular-nums;margin:8px 0 10px;border-top:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink)}
+caption{caption-side:bottom;padding-top:10px}
+th,td{padding:6px 0;text-align:right;font-weight:400}
+th:first-child,td:first-child{text-align:left}
+thead th{font:500 12.5px/1.4 var(--sans);border-bottom:1px solid var(--ink);padding:9px 0}
+td+td,th+th{width:15%}
+tbody tr.best td{color:var(--blue-d)}
+pre{background:var(--tint);border:1px solid var(--rule);border-radius:8px;padding:16px 18px;overflow-x:auto;font:12.5px/1.9 var(--mono);margin-bottom:18px}
+code{white-space:nowrap;font:.86em var(--mono);background:var(--tint);padding:1px 5px;border-radius:4px}
+footer{grid-column:2;border-top:1px solid var(--rule);margin-top:56px;padding:22px 0 64px;font-size:14.5px;line-height:1.6;color:var(--mut)}
+footer p{margin-bottom:8px}
+
+.dots text{font-family:var(--sans)}
+
+@media (max-width:1180px){
+  .page{grid-template-columns:minmax(0,660px) 190px;column-gap:36px}
+  nav{display:none}.col,footer{grid-column:1}.aside{grid-column:2}
+  .demo,.wide{grid-column:1 / span 2}
+}
+@media (max-width:900px){
+  .page{display:block;max-width:700px;margin:0 auto;padding:0 20px}
+  .aside{padding:0;margin:-6px 0 22px!important}
+}
+@media (max-width:560px){
+  body{font-size:16.5px}header{padding:48px 20px 36px}h1{font-size:34px}.film{padding:0 14px;margin-bottom:44px}.logo{width:50px;height:50px}.authors span{margin:0 6px}.sub{font-size:17.5px}.links{column-gap:18px}
+  h2{font-size:21px;margin-top:46px}th,td{font-size:14px}
+  pre{font-size:11.5px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7}
+  .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .scroll img,.scroll svg{width:640px;max-width:none}
+  .step{flex-direction:column;gap:2px}.shot .sc{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:10px}.shot .sc img{min-width:860px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <img class="logo" src="assets/logo.svg" alt="">
+  <h1>ChemSearch</h1>
+  <p class="sub">Search and question answering over the chemistry papers on your own machine</p>
+  <p class="authors"><span><a href="https://kevinkexu.github.io/">Ke Xu</a></span><span>Zilong Wan</span><span>Xiao Xiao</span><span><a href="https://mengfn.github.io/">Meng Fang</a></span></p>
+  <p class="where">University of Liverpool</p>
+  <p class="links">
+    <a href="https://github.com/kevinkexu/ChemSearch">Code</a>
+    <a href="https://github.com/kevinkexu/ChemSearch/tree/main/benchmark">ChemSearchQA</a>
+    <span>Paper, coming soon</span>
+  </p>
+</header>
+
+<figure class="film" id="video">
+  <img src="assets/search.jpg" width="2000" height="1211" alt="ChemSearch search page showing three ranked papers on photocatalytic CO2 reduction, each with a preview image, a title and a Read paper button">
+  <figcaption>The search page. Ranked papers, each with a preview, a title and a Read paper button.</figcaption>
+</figure>
+
+<div class="page">
+<nav aria-label="Contents">
+  <ol>
+    <li><a href="#answer">A grounded answer</a></li>
+    <li><a href="#why">Why local</a></li>
+    <li><a href="#how">How it works</a></li>
+    <li><a href="#evaluation">Evaluation</a></li>
+    <li><a href="#local">Running it yourself</a></li>
+  </ol>
+</nav>
+
+<section class="demo" id="answer" aria-label="One recorded run of ChemSearch on seven open-access papers">
+  <div class="intro">
+    <h2 class="first">A grounded answer</h2>
+    <p>This is one recorded run on a library of seven open-access papers from <i>Nature Communications</i>, answered by Qwen3-14B-FP8 running on a single local GPU. Nothing was sent to a hosted service.</p>
+  </div>
+
+  <div class="step"><b>1 · Search</b><span>Pick a retrieval setting and compare the top three.</span></div>
+  <p class="q"><i>QUERY</i>Find papers on crystalline catalysts that couple photocatalytic CO2 reduction with water oxidation.</p>
+  <div class="seg" id="seg" role="group" aria-label="Retrieval setting"></div>
+  <ol class="rank" id="rank" aria-live="polite"></ol>
+  <p class="hint">The same query under all five settings. On a library this small the settings agree on which papers matter, and differ mostly in their order.</p>
+
+  <div class="step"><b>2 · Ask, then check</b><span>Switch views to inspect the answer, its cited passage and a declined question.</span></div>
+  
+  <div class="seg" id="seg2" role="group" aria-label="What to show"></div>
+  <figure class="shot">
+    <div class="sc"><img id="shot" src="assets/answer.jpg" width="2000" height="1565" alt=""></div>
+    <figcaption id="cap" aria-live="polite"></figcaption>
+  </figure>
+</section>
+
+<div class="col">
+  <h2 id="why">Why local</h2>
+  <p>Chemistry researchers gather papers around a project, a material family or a catalyst class. What they need from those papers is often not in the title or abstract: synthesis conditions, material properties, experimental setups and figure captions. They open a paper, ask a detailed question, and want to check which passage supports the answer.</p>
+</div>
+<aside class="aside" style="margin-top:104px">The model that answers is Qwen3-14B-FP8, which fits on one 32 GB consumer GPU. Any OpenAI-compatible endpoint can replace it.</aside>
+<div class="col">
+  <p>ChemSearch indexes the PDFs on your machine, searches them in plain language, and lets you open a paper beside a chat. Every answer carries citations, and a citation is a link. Selecting it moves the reader to the page and highlights the passage, so you can judge the evidence yourself instead of trusting the sentence.</p>
+  <p>When the library does not support an answer, the system says so rather than inventing one. In step 2 above, the question about Co-TTCOF is not covered by the paper that is open, and the reply says what the paper is about instead.</p>
+
+  <h2 id="how">How it works</h2>
+</div>
+<figure class="wide">
+  <div class="scroll">
+  <svg viewBox="0 0 1000 250" role="img" aria-labelledby="t1 d1" xmlns="http://www.w3.org/2000/svg" font-family="Inter,system-ui,sans-serif">
+    <title id="t1">ChemSearch pipeline</title>
+    <desc id="d1">PDFs are parsed with MinerU and indexed under five retrieval settings. Search returns ranked papers. A question goes through plan, retrieve, extract facts, generate and verify, and returns a cited answer.</desc>
+    <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="#94a3b8"/></marker></defs>
+    <g font-size="14" fill="#0f172a">
+      <rect x="10" y="30" width="170" height="64" rx="10" fill="#fff" stroke="#cbd5e1"/><text x="95" y="58" text-anchor="middle" font-weight="600">Your PDFs</text><text x="95" y="78" text-anchor="middle" fill="#5b6474" font-size="12.5">a local folder</text>
+      <rect x="230" y="30" width="190" height="64" rx="10" fill="#fff" stroke="#cbd5e1"/><text x="325" y="58" text-anchor="middle" font-weight="600">Parse</text><text x="325" y="78" text-anchor="middle" fill="#5b6474" font-size="12.5">MinerU: text, tables, pages</text>
+      <rect x="470" y="30" width="230" height="64" rx="10" fill="#fff" stroke="#cbd5e1"/><text x="585" y="58" text-anchor="middle" font-weight="600">Index</text><text x="585" y="78" text-anchor="middle" fill="#5b6474" font-size="12.5">five retrieval settings</text>
+      <rect x="750" y="30" width="240" height="64" rx="10" fill="#eff6ff" stroke="#2563eb"/><text x="870" y="58" text-anchor="middle" font-weight="600" fill="#1d4ed8">Search and read</text><text x="870" y="78" text-anchor="middle" fill="#475569" font-size="12.5">ranked papers, text and PDF views</text>
+      <g stroke="#94a3b8" stroke-width="1.5" fill="none"><path d="M180 62h46" marker-end="url(#ar)"/><path d="M420 62h46" marker-end="url(#ar)"/><path d="M700 62h46" marker-end="url(#ar)"/></g>
+      <path d="M870 94v36H95v28" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#ar)" fill="none"/>
+    </g>
+    <text x="124" y="146" font-size="12" fill="#5b6474" letter-spacing=".02em">ASK A QUESTION ABOUT THE OPEN PAPER</text>
+    <g font-size="14" fill="#0f172a">
+      <rect x="10" y="168" width="150" height="64" rx="10" fill="#fff" stroke="#cbd5e1"/><text x="85" y="196" text-anchor="middle" font-weight="600">Plan</text><text x="85" y="216" text-anchor="middle" fill="#5b6474" font-size="12.5">at most two readings</text>
+      <rect x="205" y="168" width="150" height="64" rx="10" fill="#fff" stroke="#cbd5e1"/><text x="280" y="196" text-anchor="middle" font-weight="600">Retrieve</text><text x="280" y="216" text-anchor="middle" fill="#5b6474" font-size="12.5">evidence passages</text>
+      <rect x="400" y="168" width="150" height="64" rx="10" fill="#fff" stroke="#cbd5e1"/><text x="475" y="196" text-anchor="middle" font-weight="600">Extract</text><text x="475" y="216" text-anchor="middle" fill="#5b6474" font-size="12.5">structured facts</text>
+      <rect x="595" y="168" width="150" height="64" rx="10" fill="#fff" stroke="#cbd5e1"/><text x="670" y="196" text-anchor="middle" font-weight="600">Generate</text><text x="670" y="216" text-anchor="middle" fill="#5b6474" font-size="12.5">answer, ask or decline</text>
+      <rect x="790" y="168" width="200" height="64" rx="10" fill="#eff6ff" stroke="#2563eb"/><text x="890" y="196" text-anchor="middle" font-weight="600" fill="#1d4ed8">Verify</text><text x="890" y="216" text-anchor="middle" fill="#475569" font-size="12.5">answer with clickable citations</text>
+      <g stroke="#94a3b8" stroke-width="1.5" fill="none"><path d="M160 200h41" marker-end="url(#ar)"/><path d="M355 200h41" marker-end="url(#ar)"/><path d="M550 200h41" marker-end="url(#ar)"/><path d="M745 200h41" marker-end="url(#ar)"/></g>
+    </g>
+  </svg>
+  </div>
+  <figcaption>Figure 1. From a folder of PDFs to a cited answer. Everything runs on your machine.</figcaption>
+</figure>
+<div class="col">
+  <p><b>Parse.</b> Each PDF becomes text blocks, sections, tables, figures and page locations, so that a citation can point at a page and not only at a paper.</p>
+  <p><b>Search.</b> Five retrieval settings are built in: BM25 over the full text, ColBERTv2, SPLADE++, and the two hybrids. You can switch between them on the same query.</p>
+  <p><b>Ask.</b> The paper is not pasted whole into the prompt. The question is planned, the relevant passages are retrieved, facts are extracted from them, and only then is the answer written and checked against the evidence. The answer is given, a clarifying question is asked, or the system declines.</p>
+  <p><b>Check.</b> Selecting a citation opens the cited passage in the parsed text or on the original PDF page. A thumbs up or down, with a comment, is stored locally.</p>
+
+  <h2 id="evaluation">Evaluation</h2>
+  <p>We built ChemSearchQA from 500 chemistry papers: 39 papers that questions are about, and 461 distractors chosen to be lexically close to them. Chemistry PhD students wrote 178 questions with 186 annotated supporting passages, and two others verified each one. The benchmark releases questions, answers and passage annotations. The papers themselves are not redistributed.</p>
+</div>
+
+<div class="col">
+  <table>
+    <caption>Table 1. Finding the right paper on ChemSearchQA, and answer accuracy with Qwen3-14B when the wrong paper counts as a miss.</caption>
+    <thead><tr><th></th><th>Hit@1</th><th>Hit@3</th><th>MRR</th><th>Accuracy</th></tr></thead>
+    <tbody>
+      <tr class="best"><td><b>BM25 full text</b></td><td><b>0.831</b></td><td><b>0.893</b></td><td><b>0.869</b></td><td><b>0.607</b></td></tr>
+      <tr><td>ColBERTv2</td><td>0.702</td><td>0.809</td><td>0.765</td><td>0.478</td></tr>
+      <tr><td>SPLADE++</td><td>0.371</td><td>0.494</td><td>0.451</td><td>0.270</td></tr>
+      <tr><td>BM25 + ColBERTv2</td><td>0.798</td><td>0.888</td><td>0.851</td><td>0.539</td></tr>
+      <tr><td>BM25 + SPLADE++</td><td>0.534</td><td>0.674</td><td>0.626</td><td>0.382</td></tr>
+    </tbody>
+  </table>
+  <p>On this benchmark, plain BM25 over the full text finds the right paper most often. That is why it is the default for search, and the other settings stay one click away.</p>
+</div>
+
+<figure class="wide">
+  <div class="scroll">
+  <svg class="dots" viewBox="0 0 760 250" role="img" aria-labelledby="t2 d2" xmlns="http://www.w3.org/2000/svg">
+    <title id="t2">Answer accuracy with the target paper supplied</title>
+    <desc id="d2">Qwen3-14B-FP8: whole paper 0.624, ChemSearch default budget 0.500, larger budget 0.618. GPT-4o-mini: whole paper 0.635, default 0.511, larger 0.590.</desc>
+    <g stroke="#e2e8f0"><path d="M220 44V192M345 44V192M470 44V192M595 44V192"/></g>
+    <g font-size="12.5" fill="#5b6474" text-anchor="middle"><text x="220" y="212">0.50</text><text x="345" y="212">0.55</text><text x="470" y="212">0.60</text><text x="595" y="212">0.65</text><text x="407" y="236" font-weight="500">Answer accuracy</text></g>
+    <g font-size="14" font-weight="500" fill="#0f172a" text-anchor="end"><text x="190" y="105">Qwen3-14B-FP8</text><text x="190" y="171">GPT-4o-mini</text></g>
+    <g stroke="#94a3b8" stroke-width="2"><path d="M220 100H530"/><path d="M247 166H557"/></g>
+    <circle cx="530" cy="100" r="7" fill="#0f172a"/><circle cx="220" cy="100" r="7" fill="#fff" stroke="#2563eb" stroke-width="2.5"/><circle cx="515" cy="100" r="7" fill="#2563eb"/>
+    <circle cx="557" cy="166" r="7" fill="#0f172a"/><circle cx="247" cy="166" r="7" fill="#fff" stroke="#2563eb" stroke-width="2.5"/><circle cx="445" cy="166" r="7" fill="#2563eb"/>
+    <g font-size="12.5" fill="#0f172a" text-anchor="middle" font-variant-numeric="tabular-nums">
+      <text x="538" y="82">0.624</text><text x="220" y="124">0.500</text><text x="506" y="124">0.618</text>
+      <text x="557" y="148">0.635</text><text x="247" y="190">0.511</text><text x="445" y="190">0.590</text>
+    </g>
+    <g font-size="12.5" fill="#0f172a">
+      <circle cx="176" cy="22" r="6" fill="#0f172a"/><text x="188" y="26">Whole paper in the prompt</text>
+      <circle cx="382" cy="22" r="6" fill="#fff" stroke="#2563eb" stroke-width="2.5"/><text x="394" y="26">ChemSearch, default</text>
+      <circle cx="542" cy="22" r="6" fill="#2563eb"/><text x="554" y="26">ChemSearch, larger budget</text>
+    </g>
+  </svg>
+  </div>
+  <figcaption>Figure 2. Accuracy on all 178 questions when the right paper is given. The whole-paper prompt cannot cite a page. ChemSearch always can.</figcaption>
+</figure>
+
+<div class="col">
+  <p>With the larger evidence budget, Qwen3-14B-FP8 answers as accurately as with the whole paper in its prompt (0.618 against 0.624, <i>p</i> = 1.00), and GPT-4o-mini does too (0.590 against 0.635, <i>p</i> = 0.33). At the smaller default budget, which we chose so that answers return quickly in the interface, accuracy is lower: 0.500 for Qwen3-14B-FP8 against 0.624 (<i>p</i> = 0.010).</p>
+</div>
+<div class="col">
+  <p>What the whole-paper prompt cannot do is show its sources. With the default budget, a judge model finds that the cited passages support the answer for 98.5% of answers, and ChemSearch cites 38.9% of the annotated supporting passages. The larger budget cites 61.9% of them, with the supporting share at 94.4%. The budget is a setting you can change, and the trade is between speed and how much evidence you see.</p>
+</div>
+<aside class="aside" style="margin-top:4px">Two chemistry PhD students checked one cited passage from each of 60 answers. The passage fully or partly supports the answer in 85.0% and 86.7% of cases, with agreement κ = 0.78.</aside>
+<div class="col">
+  <p>On the 178 questions with the default budget and the local model, the system answers 93.8%, declines 4.5% because the evidence does not support an answer, and asks a clarifying question 1.1%.</p>
+
+  <h2 id="local">Running it yourself</h2>
+  <p>ChemSearch is a web app with a Python back end. The installer sets up the environment and fetches Node.js if the machine has none. Any NVIDIA GPU, Apple Silicon or plain CPU works for the application. The answering model is a separate server that speaks the OpenAI chat format, so vLLM or any hosted provider fits.</p>
+<pre>git clone https://github.com/kevinkexu/ChemSearch.git
+cd ChemSearch
+./scripts/install.sh
+vllm serve Qwen/Qwen3-14B-FP8 --port 8000 --max-model-len 40960 \
+  --default-chat-template-kwargs '{"enable_thinking": false}' &amp;
+./chemsearch add-pdfs ./your-pdfs
+./chemsearch index
+./chemsearch web</pre>
+  <p>Then open the address it prints. To try it on open-access papers first, <code>./chemsearch demo-chem</code> downloads a small demo library. The <a href="https://github.com/kevinkexu/ChemSearch#readme">README</a> covers Windows, other models and the benchmark.</p>
+</div>
+
+<footer>
+  <p>The seven papers in the recorded run are open-access articles in <i>Nature Communications</i>. ChemSearch does not redistribute papers.</p>
+  <p>Code under the MIT license, ChemSearchQA under CC BY-NC 4.0.</p>
+</footer>
+</div>
+
+<script>
+const T = {
+  a: "Linking oxidative and reductive clusters to prepare crystalline porous catalysts for photocatalytic CO2 reduction with H2O",
+  b: "Sunlight-driven simultaneous CO2 reduction and water oxidation using indium-organic framework heterostructures",
+  c: "Designing covalent organic frameworks with Co-O4 atomic sites for efficient CO2 photoreduction",
+  e: "Oxygen-tolerant CO2 electroreduction over covalent organic frameworks via photoswitching control oxygen passivation strategy"
+};
+const S = [
+  ["BM25", ["c","a","b"]],
+  ["ColBERTv2", ["a","b","e"]],
+  ["SPLADE++", ["a","b","c"]],
+  ["BM25 + ColBERTv2", ["a","b","c"]],
+  ["BM25 + SPLADE++", ["a","c","b"]]
+];
+function el(tag, cls, text){ const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
+const seg = document.getElementById('seg'), rank = document.getElementById('rank');
+const sb = S.map((s, i) => { const b = el('button', '', s[0]); b.type = 'button'; b.onclick = () => pick(i); seg.append(b); return b; });
+function pick(i){
+  rank.replaceChildren(...S[i][1].map((k, j) => { const li = el('li'); li.append(el('span', 'n', String(j + 1)), el('span', '', T[k])); if (k === 'a') { li.className = 'open'; li.append(el('span', 'tag', 'Opened in step 2 ↓')); } return li; }));
+  sb.forEach((b, j) => b.setAttribute('aria-pressed', j === i));
+}
+pick(0);
+
+const V = [
+  ["The answer", "answer.jpg", "The answer is one sentence with the number in it, and three citations below it. The reader on the right shows the paper’s parsed text."],
+  ["Citation: Results and discussion, p. 5", "cited.jpg", "Selecting the third citation moved the reader to the cited section and highlighted it. It contains the 169.8 µmol g−1 h−1 the answer quotes."],
+  ["Citation, PDF view", "cited_pdf.jpg", "The same paper in the original PDF view, here at its first page, where the abstract states the rate."],
+  ["Ask something it can’t support", "refusal.jpg", "The follow-up asks about Co-TTCOF, which this paper does not cover. The reply says so and names the catalyst the paper is about, instead of making up a number."]
+];
+const AL = [
+  "The ChemSearch workspace after one question: a chat on the left, the open paper on the right.",
+  "The reader scrolled to the highlighted passage that the third citation points at.",
+  "The original PDF page of the paper in the reader, next to the chat.",
+  "A second question that the paper cannot answer, with the reply declining."
+];
+const seg2 = document.getElementById('seg2'), shot = document.getElementById('shot'), cap = document.getElementById('cap');
+const sb2 = V.map((v, i) => { const b = el('button', '', v[0]); b.type = 'button'; b.onclick = () => pick2(i); seg2.append(b); return b; });
+function pick2(i){
+  shot.src = 'assets/' + V[i][1]; shot.alt = AL[i]; cap.textContent = V[i][2];
+    sb2.forEach((b, j) => b.setAttribute('aria-pressed', j === i));
+}
+pick2(0);
+[...V.slice(1)].forEach(v => { new Image().src = 'assets/' + v[1]; });
+
+const links = [...document.querySelectorAll('nav a')];
+const marks = links.map(a => document.querySelector(a.getAttribute('href')));
+function spy(){ let k = 0; marks.forEach((m, i) => { if (m.getBoundingClientRect().top < 140) k = i; }); links.forEach((a, i) => a.classList.toggle('on', i === k)); }
+addEventListener('scroll', spy, {passive:true}); spy();
+</script>
+</body>
+</html>
