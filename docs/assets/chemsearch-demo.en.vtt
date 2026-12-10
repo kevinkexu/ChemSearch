@@ -1,121 +1,130 @@
 WEBVTT
 
 1
-00:00:00.400 --> 00:00:05.720
-What does this catalyst turn carbon
-dioxide and water into, and how fast?
+00:00:00.300 --> 00:00:04.220
+What does this catalyst turn
+carbon dioxide and water into,
 
 2
-00:00:05.740 --> 00:00:10.593
-The answer comes from your own papers,
-with the exact passage it rests on.
+00:00:04.240 --> 00:00:05.447
+and how fast?
 
 3
-00:00:11.143 --> 00:00:13.077
-This is ChemSearch.
+00:00:05.467 --> 00:00:07.940
+The answer comes from your own papers,
 
 4
-00:00:13.827 --> 00:00:17.887
+00:00:07.960 --> 00:00:10.493
+with the exact passage it rests on.
+
+5
+00:00:10.843 --> 00:00:12.777
+This is ChemSearch.
+
+6
+00:00:13.327 --> 00:00:17.227
 General chatbots can cite
 passages that do not exist.
 
-5
-00:00:17.907 --> 00:00:20.998
-ChemSearch works on your
-own library instead.
-
-6
-00:00:21.018 --> 00:00:26.087
-It parses each PDF into sections,
-tables and page locations,
-
 7
-00:00:26.107 --> 00:00:31.660
-indexes them on your machine, and answers
-with an open-weight model on a single GPU.
+00:00:17.247 --> 00:00:22.907
+ChemSearch works on your own PDFs:
+it parses sections, tables and pages,
 
 8
-00:00:32.010 --> 00:00:37.710
-Describe what you need in plain language,
-and ChemSearch returns ranked paper cards.
+00:00:22.927 --> 00:00:24.667
+indexes them on your machine,
 
 9
-00:00:37.730 --> 00:00:40.563
+00:00:24.687 --> 00:00:28.460
+and answers with an open-weight
+model on one GPU.
+
+10
+00:00:28.710 --> 00:00:31.410
+Describe what you need in plain language,
+
+11
+00:00:31.430 --> 00:00:34.410
+and ChemSearch returns ranked paper cards.
+
+12
+00:00:34.430 --> 00:00:37.263
 Five retrieval settings
 are one click apart.
 
-10
-00:00:40.913 --> 00:00:46.413
-On our benchmark of 178 expert
+13
+00:00:37.413 --> 00:00:43.313
+On ChemSearchQA, 178 expert
 questions over 500 papers,
 
-11
-00:00:46.433 --> 00:00:52.133
+14
+00:00:43.333 --> 00:00:48.873
 full-text BM25 ranks the right
 paper first 83 percent of the time,
 
-12
-00:00:52.153 --> 00:00:54.647
+15
+00:00:48.893 --> 00:00:51.387
 ahead of the dense and hybrid settings.
 
-13
-00:00:54.997 --> 00:00:56.665
+16
+00:00:51.637 --> 00:00:53.549
 Open a paper and ask.
 
-14
-00:00:56.685 --> 00:01:01.977
+17
+00:00:53.569 --> 00:00:58.877
 The answer is built only from passages
-retrieved from that paper, checked again,
+retrieved from that paper and checked again,
 
-15
-00:01:01.997 --> 00:01:05.350
-and each citation names
-its section and page.
+18
+00:00:58.897 --> 00:01:02.350
+and each citation points
+to its page or section.
 
-16
-00:01:05.700 --> 00:01:10.320
+19
+00:01:02.500 --> 00:01:07.120
 Select a citation, and the reader jumps
 to the passage and highlights it:
 
-17
-00:01:10.340 --> 00:01:15.753
+20
+00:01:07.140 --> 00:01:12.553
 formic acid at 169.8
 micromoles per gram per hour.
 
-18
-00:01:16.103 --> 00:01:18.723
-Ask about something the
-paper never measured,
+21
+00:01:12.703 --> 00:01:15.323
+Ask about something
+the paper never measured,
 
-19
-00:01:18.743 --> 00:01:21.857
+22
+00:01:15.343 --> 00:01:18.457
 and it says so instead
 of making a number up.
 
-20
-00:01:22.207 --> 00:01:24.187
+23
+00:01:18.607 --> 00:01:20.667
 With a larger evidence budget,
 
-21
-00:01:24.207 --> 00:01:28.334
-ChemSearch matches the accuracy of
-giving the model the whole paper,
+24
+00:01:20.687 --> 00:01:24.741
+ChemSearch matches the accuracy
+of giving the model the whole paper,
 
-22
-00:01:28.354 --> 00:01:32.747
-0.62 against 0.62, but it also cites.
+25
+00:01:24.761 --> 00:01:29.787
+0.618 against 0.624, and it also cites.
 
-23
-00:01:32.767 --> 00:01:36.620
+26
+00:01:29.807 --> 00:01:33.580
 94 percent of its cited
 passages support the answer.
 
-24
-00:01:36.970 --> 00:01:38.150
-ChemSearch.
+27
+00:01:33.830 --> 00:01:35.310
+Try ChemSearch.
 
-25
-00:01:38.170 --> 00:01:41.663
+28
+00:01:35.330 --> 00:01:38.723
 Search your own papers,
 and check every answer.
 
