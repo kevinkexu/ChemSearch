@@ -36,7 +36,7 @@ h1{font-size:44px;font-weight:600;line-height:1.15;letter-spacing:-.012em}
 .links span{color:var(--mut)}
 
 .film{max-width:960px;margin:0 auto 64px;padding:0 24px}
-.film img{display:block;width:100%;height:auto;border:1px solid var(--rule);border-radius:10px;box-shadow:0 18px 48px -26px rgba(15,23,42,.35)}
+.film img,.film video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#0b0f15;border:1px solid var(--rule);border-radius:10px;box-shadow:0 18px 48px -26px rgba(15,23,42,.35)}
 .film figcaption{text-align:center;margin-left:auto;margin-right:auto}
 
 .page{display:grid;grid-template-columns:180px minmax(0,660px) 220px;column-gap:40px;justify-content:center;padding:0 24px}
@@ -128,8 +128,11 @@ footer p{margin-bottom:8px}
 </header>
 
 <figure class="film" id="video">
-  <img src="assets/search.jpg" width="2000" height="1211" alt="ChemSearch search page showing three ranked papers on photocatalytic CO2 reduction, each with a preview image, a title and a Read paper button">
-  <figcaption>The search page. Ranked papers, each with a preview, a title and a Read paper button.</figcaption>
+  <video controls playsinline preload="metadata" width="1920" height="1080" poster="assets/chemsearch-demo-poster.jpg" aria-label="ChemSearch demo video, 1 minute 44 seconds, narrated with captions">
+    <source src="assets/chemsearch-demo.mp4" type="video/mp4">
+    <track kind="captions" src="assets/chemsearch-demo.en.vtt" srclang="en" label="English">
+  </video>
+  <figcaption>A 104-second tour of ChemSearch: search a local library, ask a question, open the cited passage, and see a question it declines.</figcaption>
 </figure>
 
 <div class="page">
