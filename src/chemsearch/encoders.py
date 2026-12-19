@@ -51,6 +51,9 @@ class SentenceTransformerEncoder(BaseEncoder):
             raise RuntimeError(
                 f"Failed to load sentence-transformer model '{config.model_name}'."
             ) from exc
+        # half precision on a GPU, so that retrieval fits beside the answering model and answers quickly
+        if str(resolved_device).startswith("cuda") and hasattr(self._model, "half"):
+            self._model.half()
         self.backend_name = f"sentence-transformers:{config.model_name}"
         self.device = resolved_device
 

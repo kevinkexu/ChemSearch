@@ -48,9 +48,12 @@ endpoint, configured under `[openai]` in `config.toml` or through the environmen
 fits on a single 32 GB consumer GPU:
 
 ```bash
-vllm serve Qwen/Qwen3-14B-FP8 --port 8000 --max-model-len 40960 \
+vllm serve Qwen/Qwen3-14B-FP8 --port 8000 --max-model-len 24576 --gpu-memory-utilization 0.7 \
   --default-chat-template-kwargs '{"enable_thinking": false}'
 ```
+
+The memory limit leaves room on the same card for the retrieval models, which the question-answering
+pipeline runs for every question. Without a GPU they run on the CPU, and each answer takes much longer.
 
 Thinking mode is disabled because the answering pipeline requires strict JSON at every stage.
 `OPENAI_API_KEY` is still read, and any non-empty value works with a local server.

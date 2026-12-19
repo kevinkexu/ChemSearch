@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import copy
 import json
 from dataclasses import dataclass
 from pathlib import Path
@@ -63,6 +64,14 @@ class DeepChatService:
         self._load_lock = Lock()
         self._client_lock = Lock()
         self._http_client: httpx.Client | None = None
+
+    def with_settings(self, settings: Settings) -> "DeepChatService":
+        """A service that shares the loaded index and the HTTP client but answers with other model settings."""
+        self.load()
+        self._get_http_client().timeout = settings.request_timeout
+        other = copy.copy(self)
+        other.settings = settings
+        return other
 
     def load(self) -> None:
         if self.runtime is not None:

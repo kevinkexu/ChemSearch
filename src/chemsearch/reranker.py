@@ -46,6 +46,10 @@ class CrossEncoderReranker(BaseReranker):
             self._model = CrossEncoder(config.model_name, **init_kwargs)
         except Exception as exc:
             raise RuntimeError(f"Failed to load cross-encoder model '{config.model_name}'.") from exc
+        # half precision on a GPU: the reranker reads whole sections, which is slow and memory hungry in full
+        network = getattr(self._model, "model", None)
+        if str(resolved_device).startswith("cuda") and hasattr(network, "half"):
+            network.half()
         self.backend_name = f"cross-encoder:{config.model_name}"
         self.device = resolved_device
 

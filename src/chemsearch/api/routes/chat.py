@@ -3,6 +3,7 @@ from __future__ import annotations
 from fastapi import APIRouter, HTTPException, Request
 
 from ..schemas import PaperChatRequest, PaperChatResponse
+from ..workbench_settings import apply_workbench_settings
 
 router = APIRouter()
 
@@ -11,7 +12,9 @@ router = APIRouter()
 def chat_about_paper(request: Request, payload: PaperChatRequest) -> PaperChatResponse:
     with request.app.state.service_manager.acquire_services() as services:
         try:
-            response = services.deep_chat.answer(
+            # answer with the model chosen on the Settings page
+            service = services.deep_chat.with_settings(apply_workbench_settings(services.deep_chat.settings))
+            response = service.answer(
                 paper_id=payload.paper_id,
                 query=payload.query,
                 history=[message.model_dump() for message in payload.history],
